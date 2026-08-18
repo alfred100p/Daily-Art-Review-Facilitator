@@ -109,7 +109,7 @@ function getPaintingObjectIds() {
   const cached = cache.get('paintingObjectIds');
   if (cached) return JSON.parse(cached);
 
-  const url = 'https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isHighlight=true&medium=Paintings&q=painting';
+  const url = 'https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isHighlight=true&isPublicDomain=true&medium=Paintings&q=painting';
   const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   if (resp.getResponseCode() !== 200) return [];
 
@@ -142,6 +142,7 @@ function fetchObject(id) {
 }
 
 function isActualPainting(obj) {
+  if (obj.isPublicDomain !== true) return false; // safety net: only CC0-cleared works
   const classification = (obj.classification || '').toLowerCase();
   const medium = (obj.medium || '').toLowerCase();
   return classification.indexOf('painting') !== -1 || medium.indexOf('oil on canvas') !== -1 || medium.indexOf('tempera') !== -1 || medium.indexOf('oil on') !== -1;
